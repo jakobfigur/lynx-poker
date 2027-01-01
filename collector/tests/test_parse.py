@@ -9,7 +9,7 @@ def test_money_variants():
     assert parse.parse_money("$O").value == 0
     assert parse.parse_money("$2 980").value == 2980
     assert parse.parse_money("$1.5k").value == 1500
-    assert not parse.parse_money("$3 00").ok          # falsche Gruppierung
+    assert not parse.parse_money("$3 00").ok          # wrong grouping
     assert not parse.parse_money("Falcon").ok
 
 
@@ -22,7 +22,7 @@ def test_extract_money_ignores_chip_icon():
     assert parse.extract_money("e $10").value == 10
     assert parse.extract_money("9$10").value == 10
     p = parse.extract_money("000")
-    assert p.ok and "ohne Waehrungszeichen" in p.note
+    assert p.ok and "without currency symbol" in p.note
 
 
 def test_info_row():

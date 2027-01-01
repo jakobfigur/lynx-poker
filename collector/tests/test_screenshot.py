@@ -1,4 +1,4 @@
-"""Ende-zu-Ende gegen den echten PokerTH-Web-Screenshot (Windows-OCR noetig)."""
+' end-to-end against the real PokerTH web screenshot (Windows OCR necessary).'
 
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def snap():
     try:
         from pokercollector.pipeline import make_analyzer
         an = make_analyzer(Profile.load())
-    except Exception as e:  # kein Windows / keine OCR-Sprache
+    except Exception as e:  # no Windows / no OCR language
         pytest.skip(f"Windows-OCR nicht verfuegbar: {e}")
     return an.analyze(cv2.imread(str(IMG)))
 
@@ -66,7 +66,7 @@ def test_hero_cards_and_buttons(snap):
 
 @pytest.mark.parametrize("factor", [0.85, 1.25])
 def test_other_window_sizes(factor):
-    """Fenstergroesse geaendert (simuliert durch Skalieren). Unter ~0.8 wird es unzuverlaessig."""
+    ' window size changed (simulated by scaling). Below ~0.8 it becomes unreliable.'
     try:
         from pokercollector.pipeline import make_analyzer
         an = make_analyzer(Profile.load())

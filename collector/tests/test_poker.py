@@ -23,15 +23,15 @@ def test_categories():
 
 def test_tiebreaks():
     assert ev("Ah Ad Ks 7c 5d 3c 2h") > ev("Ah Ad Qs 7c 5d 3c 2h")    # Kicker
-    assert ev("Kh Kd Ks Qc Qd 2c 2h") == (6, 11, 10)                  # bestes Full House
-    assert ev("9h 9d 9s 8c 8d 8h 2c") == (6, 7, 6)                    # zwei Drillinge
-    assert ev("2h 3h 4h 5h 6h 7h 8d")[0:2] == (8, 5)                  # hoechster Straight Flush
-    assert ev("Ah Ad Kc Kd Qs Qh 2c") == (2, 12, 11, 10)              # drei Paare -> beste zwei + Kicker
+    assert ev("Kh Kd Ks Qc Qd 2c 2h") == (6, 11, 10)                  # best full house
+    assert ev("9h 9d 9s 8c 8d 8h 2c") == (6, 7, 6)                    # two sets
+    assert ev("2h 3h 4h 5h 6h 7h 8d")[0:2] == (8, 5)                  # highest straight flush
+    assert ev("Ah Ad Kc Kd Qs Qh 2c") == (2, 12, 11, 10)              # three pairs -> best two + kicker
 
 
 def test_equity_sanity():
     aa = equity_vs_random(["As", "Ah"], [], 1, iterations=4000, seed=1)
-    assert 0.82 < aa.equity < 0.88                     # AA vs zufaellig ~85 %
+    assert 0.82 < aa.equity < 0.88                     # AA vs random ~85 %
     nuts = equity_vs_random(["As", "Ks"], ["Qs", "Js", "Ts"], 3, iterations=500, seed=1)
     assert nuts.equity == pytest.approx(1.0)
     with pytest.raises(ValueError):

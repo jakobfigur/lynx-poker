@@ -75,4 +75,4 @@ def test_compare_detects_errors(tmp_path):
     assert f["hero_cards"]["mismatch"] == 1
     assert f["action_amount"]["mismatch"] == 1
     issues = " ".join(res["details"][0]["issues"])
-    assert "Karten Sitz 0" in issues and "Referenz 80" in issues
+    assert "Cards seat 0" in issues and "reference 80" in issues

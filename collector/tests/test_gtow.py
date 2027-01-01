@@ -1,4 +1,4 @@
-"""GTO-Wizard-Anbindung: Uebersetzung Spielstand <-> Engine ohne Netz (die API selbst wird hier nicht gerufen)."""
+'GTO-Wizard integration: translation game state <-> engine without network (the API itself is not called here).'
 import pytest
 
 from pokercollector.ai import gtow
@@ -49,7 +49,7 @@ def test_split_players_ueber_namen_oder_karten():
 
 
 def test_rebuild_und_act_request():
-    r = _resp(["b300"])                                   # wir BB, Gegner hat auf 300 erhoeht
+    r = _resp(["b300"])                                   #we are BB, opponent raised to 300
     h, me, bot = rebuild(r)
     assert not h.done and h.to_act == CLIENT
     obs = h.observation(CLIENT)
@@ -58,15 +58,15 @@ def test_rebuild_und_act_request():
     assert to_act_request(obs, Action.call(), gs) == {"action": "c"}
     assert to_act_request(obs, Action.fold(), gs) == {"action": "f"}
     assert to_act_request(obs, Action.raise_to(900), gs) == {"action": "b", "amount": 900}
-    assert to_act_request(obs, Action.raise_to(400), gs)["amount"] == 600          # unter raise_range.min
-    gs2 = dict(gs, legal_actions=["f", "c"], raise_range=None)                  # setzen nicht erlaubt
+    assert to_act_request(obs, Action.raise_to(400), gs)["amount"] == 600          #below raise_range.min
+    gs2 = dict(gs, legal_actions=["f", "c"], raise_range=None)                  #bet not allowed
     assert to_act_request(obs, Action.raise_to(900), gs2) == {"action": "c"}
 
 
 def test_rebuild_postflop_check():
-    r = _resp(["c", "_"], board="Qs8c6h", pos="BB", legal=["k", "b"])              # SB limpt, wir checken; Flop
+    r = _resp(["c", "_"], board="Qs8c6h", pos="BB", legal=["k", "b"])              #SB limps, we check; flop
     h, *_ = rebuild(r)
-    # preflop: SB call, BB muss noch handeln (Check) - der Verlauf endet mit '_' erst nach dem Check
+    #preflop: SB calls, BB must still act (check) - the history ends with '_' only after the check
     r = _resp(["c", "k", "_"], board="Qs8c6h", pos="BB", legal=["k", "b"])
     h, *_ = rebuild(r)
     assert h.to_act == CLIENT and h.observation(CLIENT).street == "flop"
@@ -84,10 +84,10 @@ class _Agent:
 def test_play_hand_mit_nachgestellter_api(monkeypatch):
     calls = []
     states = [
-        _resp(["b300"]),                                                     # neue Hand: Gegner raist, wir dran
-        _resp(["b300", "b900", "c", "_"], board="Qs8c6h", legal=["k", "b"], to_act="user"),   # wir 3-bet, er callt
+        _resp(["b300"]),                                                     #new hand: opponent raises, our turn
+        _resp(["b300", "b900", "c", "_"], board="Qs8c6h", legal=["k", "b"], to_act="user"),   #we 3-bet, he calls
         _resp(["b300", "b900", "c", "_", "b900", "f"], board="Qs8c6h", over=True, to_act=None,
-              winnings=900, aivat=412.5),                                    # wir setzen, er foldet
+              winnings=900, aivat=412.5),                                    #we bet, he folds
     ]
 
     def fake(method, path, data=None, key=None, retries=8):
@@ -99,7 +99,7 @@ def test_play_hand_mit_nachgestellter_api(monkeypatch):
     assert calls[1] == ("POST", "/hands/7/act", {"action": "b", "amount": 900})
     assert calls[2] == ("POST", "/hands/7/act", {"action": "b", "amount": 900})
     assert out["winnings"] == 900 and out["aivat"] == 412.5 and out["decisions"] == 2
-    assert out["engine_net"] == 900                     # Gegner foldet -> Engine kommt auf dasselbe Ergebnis
+    assert out["engine_net"] == 900                     #Opponent folds -> engine reaches the same result
     s = summarize([out, dict(out, winnings=-300, aivat=-100.0, engine_net=-300)])
     assert s["hands"] == 2 and s["engine_mismatch"] == 0
     assert s["aivat"]["bb100"] == pytest.approx((412.5 - 100) / 2 * 100 / 100, abs=0.1)
